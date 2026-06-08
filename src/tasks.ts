@@ -1,7 +1,12 @@
-const taskForm = document.querySelector<HTMLFormElement>('.form');
-const formInput = document.querySelector<HTMLInputElement>('.form-input');
+// const btn = document.querySelector<HTMLButtonElement>(
+//   ".test-btn"
+// )! as HTMLButtonElement;
 
-const taskListElement = document.querySelector<HTMLUListElement>('.list');
+// btn.disabled = true;
+
+const taskForm = document.querySelector<HTMLFormElement>(".form");
+const formInput = document.querySelector<HTMLInputElement>(".form-input");
+const taskList = document.querySelector<HTMLUListElement>(".list");
 
 type Task = {
   description: string;
@@ -13,13 +18,14 @@ const tasks: Task[] = loadTasks();
 tasks.forEach(renderTask);
 
 function loadTasks(): Task[] {
-  const storedTasks = localStorage.getItem('tasks');
+  const storedTasks = localStorage.getItem("tasks");
   return storedTasks ? JSON.parse(storedTasks) : [];
 }
 
-taskForm?.addEventListener('submit', (event) => {
+function createTask(event: SubmitEvent) {
   event.preventDefault();
   const taskDescription = formInput?.value;
+
   if (taskDescription) {
     const task: Task = {
       description: taskDescription,
@@ -27,15 +33,16 @@ taskForm?.addEventListener('submit', (event) => {
     };
     // add task to list
     addTask(task);
-    // render tasks
+    // render task
     renderTask(task);
-    // update local storage
+    // update localStorage
     updateStorage();
-    formInput.value = '';
+    // Reset form
+    formInput.value = "";
     return;
   }
-  alert('Please enter a task description');
-});
+  alert("Please enter a task description.");
+}
 
 function addTask(task: Task): void {
   tasks.push(task);
@@ -43,25 +50,25 @@ function addTask(task: Task): void {
 }
 
 function renderTask(task: Task): void {
-  const taskElement = document.createElement('li');
+  const taskElement = document.createElement("li");
   taskElement.textContent = task.description;
 
-  // checkbox
-  const taskCheckbox = document.createElement('input');
-  taskCheckbox.type = 'checkbox';
+  // Checkbox
+  const taskCheckbox = document.createElement("input");
+  taskCheckbox.type = "checkbox";
   taskCheckbox.checked = task.isCompleted;
 
   // toggle checkbox
-
-  taskCheckbox.addEventListener('change', () => {
+  taskCheckbox.addEventListener("change", () => {
     task.isCompleted = !task.isCompleted;
     updateStorage();
   });
-
   taskElement.appendChild(taskCheckbox);
-  taskListElement?.appendChild(taskElement);
+  taskList?.appendChild(taskElement);
 }
 
 function updateStorage(): void {
-  localStorage.setItem('tasks', JSON.stringify(tasks));
+  localStorage.setItem("tasks", JSON.stringify(tasks));
 }
+
+taskForm?.addEventListener("submit", createTask);
